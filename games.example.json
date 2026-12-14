@@ -1,0 +1,15 @@
+[
+  {
+    "id": "zelda-ocarina-of-time",
+    "title": "The Legend of Zelda: Ocarina of Time",
+    "platform": "N64",
+    "status": "terminado",
+    "year": 1998,
+    "hours": null,
+    "hoursEstimated": true,
+    "rating": 9,
+    "comment": "",
+    "cover": null,
+    "screenshots": []
+  }
+]

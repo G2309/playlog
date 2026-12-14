@@ -1,0 +1,16 @@
+:root,
+[data-theme='dark'] {
+  --bg: #111318;
+  --text: #ececf1;
+  --accent: #8be9fd;
+  --card: #1b1e26;
+  --muted: #a2a7b3;
+}
+
+[data-theme='light'] {
+  --bg: #f6f7f9;
+  --text: #1b1e26;
+  --accent: #2b6cb0;
+  --card: #ffffff;
+  --muted: #5a6270;
+}

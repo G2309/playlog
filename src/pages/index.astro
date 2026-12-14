@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { title } from '../config.js';
+---
+
+<BaseLayout>
+  <h1>{title}</h1>
+  <p>Tu diario de juegos terminados, jugando y abandonados.</p>
+  <p class="empty">Todavía no hay juegos registrados. Edita games.json para empezar.</p>
+</BaseLayout>

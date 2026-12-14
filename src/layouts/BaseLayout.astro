@@ -1,0 +1,41 @@
+---
+import { title, description, base } from '../config.js';
+import '../styles/global.css';
+import '../styles/custom.css';
+
+const { pageTitle = title } = Astro.props;
+---
+
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      const saved = localStorage.getItem('playlog-theme');
+      if (saved) document.documentElement.dataset.theme = saved;
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={`${base}/`}>{title}</a>
+      <nav>
+        <a href={`${base}/`}>Inicio</a>
+        <a href={`${base}/catalogo/`}>Catálogo</a>
+        <a href={`${base}/recap/`}>Recap</a>
+        <button type="button" id="theme-toggle">Tema</button>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <script>
+      document.querySelector('#theme-toggle')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('playlog-theme', next);
+      });
+    </script>
+  </body>
+</html>
