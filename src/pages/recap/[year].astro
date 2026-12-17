@@ -1,0 +1,244 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlatformIcon from '../../components/PlatformIcon.astro';
+import StarRating from '../../components/StarRating.astro';
+import { games, completionYear, displayTitle, displayCover, displayHours } from '../../lib/games';
+import { findImage, assetUrl } from '../../lib/images';
+import '../../styles/recap.css';
+
+export function getStaticPaths() {
+  const years = [
+    ...new Set(
+      games
+        .filter((game) => game.status === 'terminado')
+        .map((game) => completionYear(game))
+        .filter((year): year is number => year !== null)
+    )
+  ];
+  if (years.length === 0) years.push(new Date().getFullYear());
+  return years.map((year) => ({ params: { year: String(year) } }));
+}
+
+const year = Number(Astro.params.year);
+const finished = games.filter((game) => game.status === 'terminado' && completionYear(game) === year);
+const total = finished.length;
+
+const platformCounts = new Map<string, number>();
+for (const game of finished) {
+  platformCounts.set(game.platform, (platformCounts.get(game.platform) ?? 0) + 1);
+}
+const platforms = [...platformCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+const maxPlatformCount = Math.max(1, ...platforms.map(([, count]) => count));
+
+const monthLabels = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const monthCounts = Array.from({ length: 12 }, () => 0);
+for (const game of finished) {
+  const match = game.finishedAt?.match(/^(\d{4})-(\d{2})/);
+  if (!match || Number(match[1]) !== year) continue;
+  const month = Number(match[2]) - 1;
+  if (month >= 0 && month < 12) monthCounts[month] += 1;
+}
+const maxMonthCount = Math.max(1, ...monthCounts);
+
+const ratings = finished.map((game) => game.rating).filter((rating): rating is number => rating !== null);
+const averageRating = ratings.length
+  ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+  : null;
+const formattedAverageRating = averageRating === null ? 'Sin notas' : `${averageRating.toFixed(1).replace('.', ',')}/10`;
+
+const gameOfYear =
+  [...finished].sort((a, b) => {
+    const ratingDiff = (b.rating ?? -1) - (a.rating ?? -1);
+    if (ratingDiff !== 0) return ratingDiff;
+    const dateDiff = (b.finishedAt ?? '').localeCompare(a.finishedAt ?? '');
+    if (dateDiff !== 0) return dateDiff;
+    return displayTitle(a).localeCompare(displayTitle(b), 'es');
+  })[0] ?? null;
+
+const hoursWithEstimates = finished
+  .map((game) => game.hours)
+  .filter((hours): hours is number => hours !== null);
+const hoursWithoutEstimates = finished
+  .filter((game) => game.hours !== null && !game.hoursEstimated)
+  .map((game) => game.hours as number);
+
+function formatAverageHours(values: number[]): string {
+  if (values.length === 0) return 'Sin horas registradas';
+  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+  return `${String(Math.round(average * 10) / 10).replace('.', ',')} h`;
+}
+
+const averageAll = formatAverageHours(hoursWithEstimates);
+const averageReal = formatAverageHours(hoursWithoutEstimates);
+const gameOfYearCover = gameOfYear ? displayCover(gameOfYear) : null;
+const localGameOfYearCover = findImage(gameOfYearCover);
+---
+
+<BaseLayout pageTitle={`Recap ${year} · Playlog`}>
+  <div id="recap-content" hidden class="recap-page">
+    <header class="recap-header">
+      <p class="overline">Resumen anual</p>
+      <h1>Recap {year}</h1>
+    </header>
+
+    {finished.length === 0 ? (
+      <p class="empty recap-empty">Todavía no hay juegos terminados en {year}.</p>
+    ) : (
+      <>
+        <section class="recap-stats" aria-label={`Resumen de ${year}`}>
+          <div class="recap-stat">
+            <p class="recap-stat-label">Terminados</p>
+            <p class="recap-stat-value">{total}</p>
+          </div>
+          <div class="recap-stat">
+            <p class="recap-stat-label">Nota promedio</p>
+            <p class="recap-stat-value">{formattedAverageRating}</p>
+          </div>
+        </section>
+
+        <section class="recap-section">
+          <h2>Horas de juego</h2>
+          <div class="recap-panel">
+            <p class="recap-hours-value" id="recap-hours-average" data-all={averageAll} data-real={averageReal}>{averageAll}</p>
+            <label class="recap-toggle">
+              <input type="checkbox" id="recap-estimated" checked />
+              Incluir horas estimadas en el promedio
+            </label>
+          </div>
+        </section>
+
+        <section class="recap-section">
+          <h2>Distribución por consola</h2>
+          <div class="recap-panel">
+            <ul class="recap-platforms">
+              {platforms.map(([platform, count]) => (
+                <li class="recap-platform-row">
+                  <span class="recap-platform-name"><PlatformIcon name={platform} size={22} />{platform}</span>
+                  <span class="recap-platform-track" aria-hidden="true">
+                    <span class="recap-platform-fill" style={`width: ${Math.round((count / maxPlatformCount) * 100)}%`}></span>
+                  </span>
+                  <span class="recap-platform-count">{count}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section class="recap-section">
+          <h2>Terminados por mes</h2>
+          <div class="recap-panel">
+            <div class="recap-months" role="img" aria-label={`Juegos terminados por mes en ${year}`}>
+              {monthLabels.map((label, index) => (
+                <div class="recap-month" title={`${label}: ${monthCounts[index]}`}>
+                  <span class="recap-month-count">{monthCounts[index] || ''}</span>
+                  <span class="recap-month-track">
+                    <span class="recap-month-fill" style={`height: ${Math.round((monthCounts[index] / maxMonthCount) * 100)}%`}></span>
+                  </span>
+                  <span class="recap-month-label">{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {gameOfYear && (
+          <section class="recap-section">
+            <h2>Juego del año</h2>
+            <article class="recap-winner">
+              <div class="cover">
+                {localGameOfYearCover ? (
+                  <Picture
+                    src={localGameOfYearCover}
+                    formats={['avif', 'webp']}
+                    widths={[200, 400]}
+                    sizes="(max-width: 40rem) 60vw, 144px"
+                    alt={`Portada de ${displayTitle(gameOfYear)}`}
+                  />
+                ) : gameOfYearCover ? (
+                  <img
+                    src={assetUrl(gameOfYearCover)}
+                    alt={`Portada de ${displayTitle(gameOfYear)}`}
+                    width="400"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="cover-placeholder">{displayTitle(gameOfYear).slice(0, 2).toUpperCase()}</span>
+                )}
+              </div>
+              <div>
+                <p class="overline">{gameOfYear.platform} · {year}</p>
+                <h3>{displayTitle(gameOfYear)}</h3>
+                <div class="recap-winner-meta">
+                  <StarRating rating={gameOfYear.rating} />
+                  <span class="game-details">{displayHours(gameOfYear)}</span>
+                </div>
+                {gameOfYear.comment && <p class="recap-winner-comment">{gameOfYear.comment}</p>}
+              </div>
+            </article>
+          </section>
+        )}
+
+        <section class="recap-section">
+          <h2>Portadas</h2>
+          <div class="recap-gallery">
+            {finished.map((game) => {
+              const cover = displayCover(game);
+              const localCover = findImage(cover);
+              const title = displayTitle(game);
+              return (
+                <figure class="recap-cover">
+                  <div class="cover">
+                    {localCover ? (
+                      <Picture
+                        src={localCover}
+                        formats={['avif', 'webp']}
+                        widths={[200, 400]}
+                        sizes="(max-width: 30rem) 45vw, 180px"
+                        alt={`Portada de ${title}`}
+                      />
+                    ) : cover ? (
+                      <img
+                        src={assetUrl(cover)}
+                        alt={`Portada de ${title}`}
+                        width="400"
+                        height="600"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span class="cover-placeholder">{title.slice(0, 2).toUpperCase()}</span>
+                    )}
+                  </div>
+                  <figcaption>{title}</figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+  <p class="empty" id="recap-off-season">El recap se publica en diciembre.</p>
+</BaseLayout>
+
+<script>
+  const content = document.querySelector<HTMLElement>('#recap-content');
+  const offSeason = document.querySelector<HTMLElement>('#recap-off-season');
+  if (new Date().getMonth() === 11) {
+    if (content) content.hidden = false;
+    if (offSeason) offSeason.hidden = true;
+  }
+
+  const toggle = document.querySelector<HTMLInputElement>('#recap-estimated');
+  const average = document.querySelector<HTMLElement>('#recap-hours-average');
+  if (toggle && average) {
+    const update = () => {
+      average.textContent = (toggle.checked ? average.dataset.all : average.dataset.real) ?? '';
+    };
+    toggle.addEventListener('change', update);
+    update();
+  }
+</script>

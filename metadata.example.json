@@ -1,0 +1,28 @@
+{
+  "zelda-ocarina-of-time": {
+    "title": "The Legend of Zelda: Ocarina of Time",
+    "year": 1998,
+    "genres": ["Action", "Adventure"],
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1x3p.jpg",
+    "source": "igdb",
+    "confidence": 0.99,
+    "candidates": [
+      {
+        "title": "The Legend of Zelda: Ocarina of Time",
+        "year": 1998,
+        "platforms": ["Nintendo 64"],
+        "regions": ["JP", "NA", "EU"],
+        "source": "igdb",
+        "confidence": 0.99
+      },
+      {
+        "title": "The Legend of Zelda: Ocarina of Time",
+        "year": 1998,
+        "platforms": ["Nintendo 64"],
+        "regions": ["NA"],
+        "source": "thegamesdb",
+        "confidence": 0.97
+      }
+    ]
+  }
+}

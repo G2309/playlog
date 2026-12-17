@@ -1,11 +1,35 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { games, completionYear } from '../../lib/games';
+import '../../styles/recap.css';
+
+const finishedYears = [
+  ...new Set(
+    games
+      .filter((game) => game.status === 'terminado')
+      .map((game) => completionYear(game))
+      .filter((year): year is number => year !== null)
+  )
+].sort((a, b) => b - a);
+
+const currentYear = new Date().getFullYear();
+const latestYear = finishedYears[0] ?? currentYear;
+const hasFinished = finishedYears.length > 0;
+const baseUrl = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout pageTitle="Recap · Playlog">
-  <div id="recap-content" hidden>
-    <h1>Recap</h1>
-    <p class="empty">Fase 3: aquí se generará el resumen automático de cada año.</p>
+  <div id="recap-content" hidden class="recap-page">
+    <header class="recap-header">
+      <p class="overline">Resumen anual</p>
+      <h1>Recap</h1>
+      {hasFinished ? (
+        <p class="recap-lead serif">Repasa tus juegos terminados, tus notas y tus horas del año.</p>
+      ) : (
+        <p class="recap-lead serif">Todavía no hay juegos terminados registrados.</p>
+      )}
+    </header>
+    <a class="recap-index-link" href={`${baseUrl}/recap/${latestYear}/`}>Ver el recap de {latestYear}</a>
   </div>
   <p class="empty" id="recap-off-season">El recap se publica en diciembre.</p>
 </BaseLayout>

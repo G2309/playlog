@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "export": "astro build"
+    "export": "astro build",
+    "add": "node scripts/add.mjs",
+    "metadata": "node scripts/metadata.mjs"
   },
   "dependencies": {
     "astro": "7.5.1"

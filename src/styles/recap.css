@@ -1,0 +1,292 @@
+#recap-content[hidden],
+#recap-off-season[hidden] {
+  display: none;
+}
+
+.recap-page {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.recap-header h1 {
+  margin: 0;
+}
+
+.recap-lead {
+  max-width: 42rem;
+  margin: 0.75rem 0 0;
+  color: var(--text-secondary);
+}
+
+.recap-index-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  color: var(--accent-on);
+  background: var(--accent);
+  border-radius: var(--control-radius);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.recap-index-link:hover {
+  background: color-mix(in srgb, var(--accent) 85%, var(--canvas));
+}
+
+.recap-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.9rem;
+}
+
+.recap-stat {
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.recap-stat-label {
+  margin: 0 0 0.4rem;
+  color: var(--text-tertiary);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recap-stat-value {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.recap-section h2 {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-editorial);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.recap-panel {
+  padding: 1.1rem;
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.recap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recap-toggle input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+.recap-hours-value {
+  margin: 0 0 0.75rem;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.recap-platforms {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap-platform-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 10rem) 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+}
+
+.recap-platform-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recap-platform-track,
+.recap-month-track {
+  overflow: hidden;
+  background: var(--surface-alt);
+  border-radius: var(--control-radius);
+}
+
+.recap-platform-track {
+  height: 0.65rem;
+}
+
+.recap-platform-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--control-radius);
+}
+
+.recap-platform-count {
+  color: var(--text-secondary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.recap-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+  min-height: 11rem;
+}
+
+.recap-month {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: end;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  font-family: var(--font-ui);
+}
+
+.recap-month-count {
+  min-height: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.recap-month-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 1.6rem;
+  height: 8rem;
+}
+
+.recap-month-fill {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  border-radius: var(--control-radius) var(--control-radius) 0 0;
+}
+
+.recap-month-label {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.recap-winner {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) 1fr;
+  align-items: start;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.recap-winner h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-editorial);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.recap-winner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.recap-winner-comment {
+  margin: 0.6rem 0 0;
+  color: var(--text-secondary);
+  font-family: var(--font-editorial);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.recap-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 1.5rem 1rem;
+}
+
+.recap-cover {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.recap-cover figcaption {
+  color: var(--text);
+  font-family: var(--font-editorial);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.recap-empty {
+  padding: 1.25rem;
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+@media (max-width: 40rem) {
+  .recap-platform-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .recap-platform-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .recap-winner {
+    grid-template-columns: 1fr;
+  }
+
+  .recap-winner .cover {
+    max-width: 9rem;
+  }
+
+  .recap-months {
+    gap: 0.25rem;
+  }
+
+  .recap-month-label {
+    font-size: 0.6rem;
+  }
+}

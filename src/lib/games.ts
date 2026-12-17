@@ -1,4 +1,5 @@
 import gamesData from '../../games.json';
+import { metadataFor } from './metadata';
 
 export type GameStatus = 'terminado' | 'jugando' | 'abandonado';
 
@@ -8,6 +9,7 @@ export interface Game {
   platform: string;
   status: GameStatus;
   year: number | null;
+  finishedAt?: string | null;
   hours: number | null;
   hoursEstimated: boolean;
   rating: number | null;
@@ -22,11 +24,16 @@ export interface Game {
 export const games = gamesData as Game[];
 
 export function displayTitle(game: Game): string {
-  return game.titleOverride || game.title;
+  return game.titleOverride || metadataFor(game.id)?.title || game.title;
 }
 
 export function displayCover(game: Game): string | null {
-  return game.coverOverride || game.cover;
+  return game.coverOverride || metadataFor(game.id)?.cover || game.cover;
+}
+
+export function completionYear(game: Game): number | null {
+  const match = game.finishedAt?.match(/^(\d{4})/);
+  return match ? Number(match[1]) : game.year;
 }
 
 export function displayHours(game: Game): string {

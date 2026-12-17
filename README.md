@@ -6,18 +6,26 @@ Catálogo personal de juegos terminados, jugando y abandonados. Sitio estático 
 
 1. Clona este repositorio.
 2. Corre `npm install`.
-3. Copia `games.example.json` a `games.json` y edita tus juegos.
+3. Corre `npm run add` para agregar un juego con un asistente de preguntas. También puedes editar `games.json` directamente; `games.example.json` muestra el formato.
 4. Corre `npm run dev` para ver el sitio en local.
 5. Corre `npm run export` para generar `dist/`.
 6. Haz push a `main`: el workflow `.github/workflows/deploy.yml` compila y publica en `https://g2309.github.io/playlog/`.
 
-Para exportar la plantilla vacía, deja `games.json` como `[]`.
+Para exportar la plantilla vacía, deja `games.json` como `[]`. El `id` de cada juego se usa como URL: sin espacios ni acentos, único por juego.
+
+## Recap
+
+El enlace al recap aparece solo en diciembre. La página `/recap/2026/` se genera con los juegos terminados en ese año, distribución por consola, gráfico por mes, nota promedio, juego del año y galería. El campo `finishedAt` (AAAA-MM-DD) indica cuándo terminaste cada juego; si no existe, se usa `year`.
+
+## Metadatos
+
+Copia las variables de `.env.example` a tu entorno y corre `npm run metadata`. El script consulta IGDB, TheGamesDB y SteamGridDB, y guarda `metadata.json` con título canónico, géneros, portadas y confianza. Ninguna key se escribe en el repo y ninguna llamada ocurre desde el navegador. Si faltan credenciales, el script deja `metadata.json` vacío y el sitio sigue compilando.
+
+Tus `titleOverride` y `coverOverride` siempre ganan sobre los metadatos; los metadatos ganan sobre los datos escritos a mano.
 
 ## Datos
 
-Cada juego lleva `id`, `title`, `platform`, `status`, `year`, `hours`, `hoursEstimated`, `rating`, `comment`, `cover` y `screenshots`. El `id` se usa como URL: sin espacios ni acentos, único por juego. Las horas se pueden ajustar desde la ficha del juego y se guardan en el navegador.
-
-Las portadas y capturas optimizadas van en `src/assets/` y se referencian por su ruta relativa. Los archivos en `public/` se sirven sin optimizar.
+Cada juego lleva `id`, `title`, `platform`, `status`, `year`, `hours`, `hoursEstimated`, `rating`, `comment`, `cover` y `screenshots`. Las horas se pueden ajustar desde la ficha del juego y se guardan en el navegador. Las portadas y capturas optimizadas van en `src/assets/`; los archivos en `public/` se sirven sin optimizar.
 
 ## Personalizar
 
@@ -25,5 +33,3 @@ Las portadas y capturas optimizadas van en `src/assets/` y se referencian por su
 - `src/styles/themes.css`: toda la paleta en variables CSS para los temas claro y oscuro.
 - `src/styles/custom.css`: ajustes propios sin tocar la lógica.
 - `DESIGN.md`: referencia de diseño seguida para la interfaz.
-
-El enlace al recap aparece solo en diciembre; cambia el año en la URL `/recap/2026/`.
