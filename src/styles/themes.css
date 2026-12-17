@@ -1,16 +1,38 @@
 :root,
-[data-theme='dark'] {
-  --bg: #101318;
-  --text: #dfe3e8;
-  --accent: #7ba7d4;
-  --card: #1a1f27;
-  --muted: #8b949e;
+[data-theme='light'] {
+  --canvas: #f4f1ea;
+  --surface: #ffffff;
+  --surface-alt: #ebe6da;
+  --divider: #ddd6c7;
+  --text: #382110;
+  --text-secondary: #6b5e47;
+  --text-tertiary: #988b6f;
+  --accent: #382110;
+  --accent-on: #f4f1ea;
+  --link: #00635d;
+  --rating: #e9a100;
+  --star-rail: #d8d2c4;
+  --cta: #409d69;
+  --cta-pressed: #348355;
+  --cta-on: #ffffff;
+  --cover-radius: 3px;
+  --control-radius: 4px;
+  --shadow-cover: 0 4px 10px rgba(56, 33, 16, 0.18);
+  --font-editorial: Georgia, 'Times New Roman', serif;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-[data-theme='light'] {
-  --bg: #f3f4f6;
-  --text: #1b2029;
-  --accent: #35699c;
-  --card: #ffffff;
-  --muted: #64707d;
+[data-theme='dark'] {
+  --canvas: #161310;
+  --surface: #211c16;
+  --surface-alt: #2c261d;
+  --divider: #3a3226;
+  --text: #ede6d8;
+  --text-secondary: #b3a88f;
+  --text-tertiary: #7c725e;
+  --accent: #c9883d;
+  --accent-on: #161310;
+  --link: #6fb3ad;
+  --star-rail: #4a3f2c;
+  --shadow-cover: 0 6px 16px rgba(0, 0, 0, 0.55);
 }

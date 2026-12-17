@@ -42,9 +42,9 @@ const statuses: GameStatus[] = ['terminado', 'jugando', 'abandonado'];
   <p class="empty" id="empty-message" hidden>No hay juegos con estos filtros.</p>
 
   <div class="game-grid" id="game-grid">
-    {games.map((game) => (
+    {games.map((game, index) => (
       <div class="game-item" data-platform={game.platform} data-status={game.status} data-year={game.year ?? ''}>
-        <GameCard game={game} />
+        <GameCard game={game} priority={index === 0} />
       </div>
     ))}
   </div>

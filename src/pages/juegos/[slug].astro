@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PlatformIcon from '../../components/PlatformIcon.astro';
+import StarRating from '../../components/StarRating.astro';
 import { games, displayTitle, displayCover, displayHours, type Game } from '../../lib/games';
 import { findImage, assetUrl } from '../../lib/images';
 
@@ -17,29 +18,33 @@ const shots = game.screenshots.map((path, index) => ({
   index,
   image: findImage(path)
 }));
+const statusLabel = game.status === 'jugando' ? 'Jugando ahora' : game.status === 'terminado' ? 'Terminado' : 'Abandonado';
 ---
 
 <BaseLayout pageTitle={`${displayTitle(game)} · Playlog`}>
-  <a class="back-link" href={`${import.meta.env.BASE_URL}/catalogo/`}>← Volver al catálogo</a>
+  <a class="back-link" href={`${import.meta.env.BASE_URL}/catalogo/`}>← Catálogo</a>
 
   <section class="detail-hero">
-    <div class="detail-cover">
+    <div class="cover">
       {localCover ? (
-        <Picture src={localCover} formats={['avif', 'webp']} width={600} alt={`Portada de ${displayTitle(game)}`} />
+        <Picture src={localCover} formats={['avif', 'webp']} width={600} alt={`Portada de ${displayTitle(game)}`} priority />
       ) : cover ? (
-        <img src={assetUrl(cover)} alt={`Portada de ${displayTitle(game)}`} />
+        <img src={assetUrl(cover)} alt={`Portada de ${displayTitle(game)}`} width="600" height="900" fetchpriority="high" decoding="async" />
       ) : (
         <span class="cover-placeholder">{displayTitle(game).slice(0, 2).toUpperCase()}</span>
       )}
     </div>
 
     <div class="detail-info">
-      <p class="detail-eyebrow">
+      <p class="overline">{statusLabel}</p>
+      <h1>{displayTitle(game)}</h1>
+      <div class="detail-meta">
         <span class="platform-chip"><PlatformIcon name={game.platform} />{game.platform}</span>
         {game.region && <span class="badge">{game.region}</span>}
-        <span class:list={['badge', 'badge-status', `status-${game.status}`]}>{game.status}</span>
-      </p>
-      <h1>{displayTitle(game)}</h1>
+        <span class:list={['badge', `status-${game.status}`]}>{game.status}</span>
+        <StarRating rating={game.rating} size={1.05} />
+      </div>
+
       <dl class="detail-facts">
         <div>
           <dt>Año</dt>
@@ -47,13 +52,23 @@ const shots = game.screenshots.map((path, index) => ({
         </div>
         <div>
           <dt>Horas</dt>
-          <dd>{displayHours(game)}</dd>
+          <dd id="hours-value" data-hours={game.hours ?? 0}>{displayHours(game)}</dd>
         </div>
         <div>
           <dt>Valoración</dt>
           <dd>{game.rating !== null ? `${game.rating}/10` : 'Sin valorar'}</dd>
         </div>
       </dl>
+
+      <div class="hours-editor">
+        <label class="field">
+          Ajustar horas
+          <input id="hours-input" type="number" min="0" step="0.5" value={game.hours ?? 0} />
+        </label>
+        <button class="button-primary" type="button" id="hours-save">Guardar horas</button>
+        <span class="empty" id="hours-note" hidden>Guardado</span>
+      </div>
+
       {game.comment && <p class="detail-comment">{game.comment}</p>}
     </div>
   </section>
@@ -67,9 +82,22 @@ const shots = game.screenshots.map((path, index) => ({
         {shots.map(({ path, index, image }) => (
           <figure class="shot">
             {image ? (
-              <Picture src={image} formats={['avif', 'webp']} width={1200} alt={`Captura ${index + 1} de ${displayTitle(game)}`} />
+              <Picture
+                src={image}
+                formats={['avif', 'webp']}
+                widths={[400, 800, 1200]}
+                sizes="(max-width: 48rem) 90vw, (max-width: 68rem) 33vw, 400px"
+                alt={`Captura ${index + 1} de ${displayTitle(game)}`}
+              />
             ) : (
-              <img src={assetUrl(path)} alt={`Captura ${index + 1} de ${displayTitle(game)}`} loading="lazy" />
+              <img
+                src={assetUrl(path)}
+                alt={`Captura ${index + 1} de ${displayTitle(game)}`}
+                width="1200"
+                height="675"
+                loading="lazy"
+                decoding="async"
+              />
             )}
             <figcaption>Captura {index + 1}</figcaption>
           </figure>
@@ -87,23 +115,62 @@ const shots = game.screenshots.map((path, index) => ({
         Tu comentario
         <textarea id="comment-text" rows="3" required></textarea>
       </label>
-      <button type="submit">Agregar comentario</button>
+      <button class="button-primary" type="submit">Agregar comentario</button>
     </form>
   </section>
 </BaseLayout>
 
 <script>
-  const root = document.querySelector<HTMLElement>('#comments');
-  const gameId = root?.dataset.gameId ?? 'sin-id';
-  const storageKey = `playlog-comments-${gameId}`;
+  const gameId = document.querySelector<HTMLElement>('#comments')?.dataset.gameId ?? 'sin-id';
+  const hoursKey = `playlog-hours-${gameId}`;
+  const commentsKey = `playlog-comments-${gameId}`;
+  const hoursValue = document.querySelector<HTMLElement>('#hours-value');
+  const hoursInput = document.querySelector<HTMLInputElement>('#hours-input');
+  const hoursSave = document.querySelector<HTMLButtonElement>('#hours-save');
+  const hoursNote = document.querySelector<HTMLElement>('#hours-note');
   const list = document.querySelector<HTMLUListElement>('#comment-list');
   const empty = document.querySelector<HTMLElement>('#comments-empty');
   const form = document.querySelector<HTMLFormElement>('#comment-form');
   const text = document.querySelector<HTMLTextAreaElement>('#comment-text');
 
-  function loadComments() {
+  function readStored(key: string): string | null {
     try {
-      const parsed = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStored(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+
+  function showHours(hours: number) {
+    if (hoursValue) hoursValue.textContent = `${hours} h`;
+    if (hoursInput) hoursInput.value = String(hours);
+  }
+
+  const savedHours = Number(readStored(hoursKey));
+  if (readStored(hoursKey) !== null && Number.isFinite(savedHours)) showHours(savedHours);
+
+  hoursSave?.addEventListener('click', () => {
+    const hours = Number(hoursInput?.value);
+    if (!Number.isFinite(hours) || hours < 0) return;
+    writeStored(hoursKey, String(hours));
+    showHours(hours);
+    if (hoursNote) {
+      hoursNote.hidden = false;
+      setTimeout(() => {
+        if (hoursNote) hoursNote.hidden = true;
+      }, 1500);
+    }
+  });
+
+  function loadComments(): string[] {
+    try {
+      const parsed = JSON.parse(readStored(commentsKey) ?? '[]');
       return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
     } catch {
       return [];
@@ -131,7 +198,7 @@ const shots = game.screenshots.map((path, index) => ({
     if (!value) return;
     const comments = loadComments();
     comments.push(value);
-    localStorage.setItem(storageKey, JSON.stringify(comments));
+    writeStored(commentsKey, JSON.stringify(comments));
     if (text) text.value = '';
     renderComments();
   });

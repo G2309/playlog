@@ -3,6 +3,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout pageTitle="Recap · Playlog">
-  <h1>Recap</h1>
-  <p class="empty">Fase 3: aquí se generará el resumen automático de cada año.</p>
+  <div id="recap-content" hidden>
+    <h1>Recap</h1>
+    <p class="empty">Fase 3: aquí se generará el resumen automático de cada año.</p>
+  </div>
+  <p class="empty" id="recap-off-season">El recap se publica en diciembre.</p>
 </BaseLayout>
+
+<script>
+  const content = document.querySelector<HTMLElement>('#recap-content');
+  const offSeason = document.querySelector<HTMLElement>('#recap-off-season');
+  if (new Date().getMonth() === 11) {
+    if (content) content.hidden = false;
+    if (offSeason) offSeason.hidden = true;
+  }
+</script>

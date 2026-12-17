@@ -1,23 +1,51 @@
 ---
+import { Picture } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import GameCard from '../components/GameCard.astro';
-import { title } from '../config.js';
-import { games } from '../lib/games';
+import PlatformIcon from '../components/PlatformIcon.astro';
+import StarRating from '../components/StarRating.astro';
+import { games, displayTitle, displayCover, displayHours } from '../lib/games';
+import { findImage, assetUrl } from '../lib/images';
 
-const finished = games.filter((game) => game.status === 'terminado').length;
-const playing = games.filter((game) => game.status === 'jugando').length;
-const recent = [...games].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)).slice(0, 6);
+const featured = [...games].reverse().find((game) => game.status === 'jugando') ?? games[games.length - 1];
+const cover = featured ? displayCover(featured) : null;
+const localCover = findImage(cover);
 ---
 
 <BaseLayout>
-  <h1>{title}</h1>
-  <p>Tu diario de juegos terminados, jugando y abandonados.</p>
-  <p class="summary">{finished} terminados · {playing} jugando · {games.length} en total</p>
-  {games.length === 0 ? (
-    <p class="empty">Todavía no hay juegos registrados. Edita games.json para empezar.</p>
+  {featured ? (
+    <section class="featured">
+      <div class="cover">
+        {localCover ? (
+          <Picture
+            src={localCover}
+            formats={['avif', 'webp']}
+            widths={[300, 600]}
+            sizes="(max-width: 48rem) 80vw, 240px"
+            alt={`Portada de ${displayTitle(featured)}`}
+            priority
+          />
+        ) : cover ? (
+          <img src={assetUrl(cover)} alt={`Portada de ${displayTitle(featured)}`} width="600" height="900" fetchpriority="high" decoding="async" />
+        ) : (
+          <span class="cover-placeholder">{displayTitle(featured).slice(0, 2).toUpperCase()}</span>
+        )}
+      </div>
+
+      <div class="featured-body">
+        <p class="overline">{featured.status === 'jugando' ? 'Jugando ahora' : 'Último agregado'}</p>
+        <h1>{displayTitle(featured)}</h1>
+        <div class="featured-meta">
+          <span class="platform-chip"><PlatformIcon name={featured.platform} />{featured.platform}</span>
+          {featured.region && <span class="badge">{featured.region}</span>}
+          <span class:list={['badge', `status-${featured.status}`]}>{featured.status}</span>
+          <StarRating rating={featured.rating} />
+          <span class="game-details">{displayHours(featured)}</span>
+        </div>
+        <p class="serif">{featured.comment || 'Sin notas todavía.'}</p>
+        <a class="button-outline" href={`${import.meta.env.BASE_URL}/juegos/${featured.id}/`}>Ver ficha</a>
+      </div>
+    </section>
   ) : (
-    <div class="game-grid">
-      {recent.map((game) => <GameCard game={game} />)}
-    </div>
+    <p class="empty">Agrega tu primer juego en games.json.</p>
   )}
 </BaseLayout>

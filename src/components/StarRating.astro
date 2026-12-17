@@ -1,0 +1,16 @@
+---
+interface Props {
+  rating: number | null;
+  size?: number;
+}
+
+const { rating, size = 0.95 } = Astro.props;
+const filled = rating === null ? 0 : Math.max(0, Math.min(5, Math.round(rating / 2)));
+---
+
+<span class="stars" style={`font-size:${size}rem`} aria-label={rating === null ? 'Sin valorar' : `${rating} de 10`}>
+  {Array.from({ length: 5 }, (_, index) => (
+    <span class={index < filled ? 'star-filled' : 'star-empty'} aria-hidden="true">★</span>
+  ))}
+  {rating !== null && <span class="star-count">{rating}/10</span>}
+</span>

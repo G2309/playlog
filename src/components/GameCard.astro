@@ -1,38 +1,55 @@
 ---
 import { Picture } from 'astro:assets';
 import PlatformIcon from './PlatformIcon.astro';
+import StarRating from './StarRating.astro';
 import { displayTitle, displayCover, displayHours, type Game } from '../lib/games';
-import { findImage } from '../lib/images';
+import { findImage, assetUrl } from '../lib/images';
 
 interface Props {
   game: Game;
+  priority?: boolean;
 }
 
-const { game } = Astro.props;
+const { game, priority = false } = Astro.props;
 const cover = displayCover(game);
 const localCover = findImage(cover);
 const href = `${import.meta.env.BASE_URL}/juegos/${game.id}/`;
+const alt = `Portada de ${displayTitle(game)}`;
 ---
 
 <a class="game-card" href={href}>
-  <div class="game-cover">
+  <div class="cover">
     {localCover ? (
-      <Picture src={localCover} formats={['avif', 'webp']} width={400} alt={`Portada de ${displayTitle(game)}`} />
+      <Picture
+        src={localCover}
+        formats={['avif', 'webp']}
+        widths={[200, 400]}
+        sizes="(max-width: 30rem) 45vw, 216px"
+        alt={alt}
+        priority={priority}
+      />
     ) : cover ? (
-      <img src={cover} alt={`Portada de ${displayTitle(game)}`} loading="lazy" />
+      <img
+        src={assetUrl(cover)}
+        alt={alt}
+        width="400"
+        height="600"
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={priority ? 'high' : 'auto'}
+      />
     ) : (
       <span class="cover-placeholder">{displayTitle(game).slice(0, 2).toUpperCase()}</span>
     )}
   </div>
   <div class="game-info">
-    <h2>{displayTitle(game)}</h2>
+    <h2 class="game-title">{displayTitle(game)}</h2>
     <p class="game-meta">
       <span class="platform-chip"><PlatformIcon name={game.platform} />{game.platform}</span>
       {game.region && <span class="badge">{game.region}</span>}
-      <span class:list={['badge', 'badge-status', `status-${game.status}`]}>{game.status}</span>
+      <span class:list={['badge', `status-${game.status}`]}>{game.status}</span>
     </p>
-    <p class="game-details">
-      {game.year ?? 'Año sin registrar'} · {displayHours(game)}{game.rating !== null && ` · ${game.rating}/10`}
-    </p>
+    <StarRating rating={game.rating} />
+    <p class="game-details">{game.year ?? 'Año sin registrar'} · {displayHours(game)}</p>
   </div>
 </a>
