@@ -1,0 +1,140 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlatformIcon from '../../components/PlatformIcon.astro';
+import { games, displayTitle, displayCover, displayHours, type Game } from '../../lib/games';
+import { findImage, assetUrl } from '../../lib/images';
+
+export function getStaticPaths() {
+  return games.map((game) => ({ params: { slug: game.id }, props: { game } }));
+}
+
+const { game } = Astro.props as { game: Game };
+const cover = displayCover(game);
+const localCover = findImage(cover);
+const shots = game.screenshots.map((path, index) => ({
+  path,
+  index,
+  image: findImage(path)
+}));
+---
+
+<BaseLayout pageTitle={`${displayTitle(game)} · Playlog`}>
+  <a class="back-link" href={`${import.meta.env.BASE_URL}/catalogo/`}>← Volver al catálogo</a>
+
+  <section class="detail-hero">
+    <div class="detail-cover">
+      {localCover ? (
+        <Picture src={localCover} formats={['avif', 'webp']} width={600} alt={`Portada de ${displayTitle(game)}`} />
+      ) : cover ? (
+        <img src={assetUrl(cover)} alt={`Portada de ${displayTitle(game)}`} />
+      ) : (
+        <span class="cover-placeholder">{displayTitle(game).slice(0, 2).toUpperCase()}</span>
+      )}
+    </div>
+
+    <div class="detail-info">
+      <p class="detail-eyebrow">
+        <span class="platform-chip"><PlatformIcon name={game.platform} />{game.platform}</span>
+        {game.region && <span class="badge">{game.region}</span>}
+        <span class:list={['badge', 'badge-status', `status-${game.status}`]}>{game.status}</span>
+      </p>
+      <h1>{displayTitle(game)}</h1>
+      <dl class="detail-facts">
+        <div>
+          <dt>Año</dt>
+          <dd>{game.year ?? 'Sin registrar'}</dd>
+        </div>
+        <div>
+          <dt>Horas</dt>
+          <dd>{displayHours(game)}</dd>
+        </div>
+        <div>
+          <dt>Valoración</dt>
+          <dd>{game.rating !== null ? `${game.rating}/10` : 'Sin valorar'}</dd>
+        </div>
+      </dl>
+      {game.comment && <p class="detail-comment">{game.comment}</p>}
+    </div>
+  </section>
+
+  <section class="detail-section">
+    <h2>Capturas</h2>
+    {shots.length === 0 ? (
+      <p class="empty">Todavía no hay capturas. Agrega rutas al campo screenshots de games.json.</p>
+    ) : (
+      <div class="gallery">
+        {shots.map(({ path, index, image }) => (
+          <figure class="shot">
+            {image ? (
+              <Picture src={image} formats={['avif', 'webp']} width={1200} alt={`Captura ${index + 1} de ${displayTitle(game)}`} />
+            ) : (
+              <img src={assetUrl(path)} alt={`Captura ${index + 1} de ${displayTitle(game)}`} loading="lazy" />
+            )}
+            <figcaption>Captura {index + 1}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="detail-section" id="comments" data-game-id={game.id}>
+    <h2>Comentarios</h2>
+    <p class="empty" id="comments-empty">Todavía no hay comentarios locales.</p>
+    <ul class="comment-list" id="comment-list"></ul>
+    <form class="comment-form" id="comment-form">
+      <label>
+        Tu comentario
+        <textarea id="comment-text" rows="3" required></textarea>
+      </label>
+      <button type="submit">Agregar comentario</button>
+    </form>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#comments');
+  const gameId = root?.dataset.gameId ?? 'sin-id';
+  const storageKey = `playlog-comments-${gameId}`;
+  const list = document.querySelector<HTMLUListElement>('#comment-list');
+  const empty = document.querySelector<HTMLElement>('#comments-empty');
+  const form = document.querySelector<HTMLFormElement>('#comment-form');
+  const text = document.querySelector<HTMLTextAreaElement>('#comment-text');
+
+  function loadComments() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderComments() {
+    const comments = loadComments();
+    if (!list || !empty) return;
+    list.replaceChildren();
+    for (const comment of comments) {
+      const item = document.createElement('li');
+      item.className = 'comment';
+      const body = document.createElement('p');
+      body.textContent = comment;
+      item.append(body);
+      list.append(item);
+    }
+    empty.hidden = comments.length > 0;
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = text?.value.trim();
+    if (!value) return;
+    const comments = loadComments();
+    comments.push(value);
+    localStorage.setItem(storageKey, JSON.stringify(comments));
+    if (text) text.value = '';
+    renderComments();
+  });
+
+  renderComments();
+</script>

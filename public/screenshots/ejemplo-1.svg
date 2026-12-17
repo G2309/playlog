@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#111827"/>
+  <rect y="540" width="1200" height="135" fill="#1f2937"/>
+  <rect x="110" y="110" width="380" height="380" rx="32" fill="#8be9fd" opacity="0.18"/>
+  <circle cx="300" cy="300" r="130" fill="#8be9fd" opacity="0.85"/>
+  <circle cx="300" cy="300" r="58" fill="#111827"/>
+  <text x="570" y="290" font-family="monospace" font-size="66" fill="#ececf1">CAPTURA 01</text>
+  <text x="570" y="370" font-family="monospace" font-size="32" fill="#a2a7b3">Galería de ejemplo</text>
+</svg>

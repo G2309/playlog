@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#18181b"/>
+  <g fill="#fbbf24" opacity="0.85">
+    <rect x="120" y="120" width="180" height="180"/>
+    <rect x="340" y="120" width="180" height="180" opacity="0.6"/>
+    <rect x="560" y="120" width="180" height="180" opacity="0.4"/>
+    <rect x="120" y="340" width="180" height="180" opacity="0.6"/>
+    <rect x="340" y="340" width="180" height="180"/>
+    <rect x="560" y="340" width="180" height="180" opacity="0.5"/>
+  </g>
+  <text x="820" y="310" font-family="monospace" font-size="60" fill="#ececf1">CAPTURA 02</text>
+  <text x="820" y="380" font-family="monospace" font-size="30" fill="#a2a7b3">Saturn · JP</text>
+</svg>

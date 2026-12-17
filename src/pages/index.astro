@@ -1,10 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import GameCard from '../components/GameCard.astro';
 import { title } from '../config.js';
+import { games } from '../lib/games';
+
+const finished = games.filter((game) => game.status === 'terminado').length;
+const playing = games.filter((game) => game.status === 'jugando').length;
+const recent = [...games].sort((a, b) => (b.year ?? 0) - (a.year ?? 0)).slice(0, 6);
 ---
 
 <BaseLayout>
   <h1>{title}</h1>
   <p>Tu diario de juegos terminados, jugando y abandonados.</p>
-  <p class="empty">Todavía no hay juegos registrados. Edita games.json para empezar.</p>
+  <p class="summary">{finished} terminados · {playing} jugando · {games.length} en total</p>
+  {games.length === 0 ? (
+    <p class="empty">Todavía no hay juegos registrados. Edita games.json para empezar.</p>
+  ) : (
+    <div class="game-grid">
+      {recent.map((game) => <GameCard game={game} />)}
+    </div>
+  )}
 </BaseLayout>

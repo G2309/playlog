@@ -8,8 +8,23 @@
     "hours": null,
     "hoursEstimated": true,
     "rating": 9,
-    "comment": "",
+    "comment": "Lo terminé en una semana de vacaciones. La primera vez que entendí de verdad un puzzle de agua.",
     "cover": null,
-    "screenshots": []
+    "screenshots": ["screenshots/ejemplo-1.svg", "screenshots/ejemplo-2.svg"],
+    "region": "NA"
+  },
+  {
+    "id": "panzer-dragoon",
+    "title": "Panzer Dragoon",
+    "platform": "Saturn",
+    "status": "jugando",
+    "year": 1996,
+    "hours": 12,
+    "hoursEstimated": false,
+    "rating": null,
+    "comment": "Catálogo japonés. Voy por el tercer nivel.",
+    "cover": null,
+    "screenshots": [],
+    "region": "JP"
   }
 ]

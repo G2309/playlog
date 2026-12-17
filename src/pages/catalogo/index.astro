@@ -1,8 +1,85 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import PlatformIcon from '../../components/PlatformIcon.astro';
+import { games, uniquePlatforms, uniqueYears, type GameStatus } from '../../lib/games';
+
+const platforms = uniquePlatforms(games);
+const years = uniqueYears(games);
+const statuses: GameStatus[] = ['terminado', 'jugando', 'abandonado'];
 ---
 
 <BaseLayout pageTitle="Catálogo · Playlog">
   <h1>Catálogo</h1>
-  <p class="empty">Fase 1: aquí aparecerán tus juegos con filtros por consola, estado y año.</p>
+
+  <div class="platform-filters" id="platform-filters">
+    <button type="button" class="chip is-active" data-platform="">Todas</button>
+    {platforms.map((platform) => (
+      <button type="button" class="chip" data-platform={platform}>
+        <PlatformIcon name={platform} />
+        {platform}
+      </button>
+    ))}
+  </div>
+
+  <div class="filters">
+    <label>
+      Estado
+      <select id="filter-status">
+        <option value="">Todos</option>
+        {statuses.map((status) => <option value={status}>{status}</option>)}
+      </select>
+    </label>
+    <label>
+      Año
+      <select id="filter-year">
+        <option value="">Todos</option>
+        {years.map((year) => <option value={year}>{year}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <p class="empty" id="empty-message" hidden>No hay juegos con estos filtros.</p>
+
+  <div class="game-grid" id="game-grid">
+    {games.map((game) => (
+      <div class="game-item" data-platform={game.platform} data-status={game.status} data-year={game.year ?? ''}>
+        <GameCard game={game} />
+      </div>
+    ))}
+  </div>
 </BaseLayout>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const status = document.querySelector<HTMLSelectElement>('#filter-status');
+  const year = document.querySelector<HTMLSelectElement>('#filter-year');
+  const items = [...document.querySelectorAll<HTMLElement>('.game-item')];
+  const empty = document.querySelector<HTMLElement>('#empty-message');
+  let selectedPlatform = '';
+
+  function applyFilters() {
+    let visible = 0;
+    for (const item of items) {
+      const match =
+        (!selectedPlatform || item.dataset.platform === selectedPlatform) &&
+        (!status?.value || item.dataset.status === status.value) &&
+        (!year?.value || item.dataset.year === year.value);
+      item.hidden = !match;
+      if (match) visible += 1;
+    }
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      selectedPlatform = chip.dataset.platform ?? '';
+      for (const other of chips) other.classList.toggle('is-active', other === chip);
+      applyFilters();
+    });
+  }
+
+  status?.addEventListener('change', applyFilters);
+  year?.addEventListener('change', applyFilters);
+  applyFilters();
+</script>

@@ -1,0 +1,38 @@
+---
+import { Picture } from 'astro:assets';
+import PlatformIcon from './PlatformIcon.astro';
+import { displayTitle, displayCover, displayHours, type Game } from '../lib/games';
+import { findImage } from '../lib/images';
+
+interface Props {
+  game: Game;
+}
+
+const { game } = Astro.props;
+const cover = displayCover(game);
+const localCover = findImage(cover);
+const href = `${import.meta.env.BASE_URL}/juegos/${game.id}/`;
+---
+
+<a class="game-card" href={href}>
+  <div class="game-cover">
+    {localCover ? (
+      <Picture src={localCover} formats={['avif', 'webp']} width={400} alt={`Portada de ${displayTitle(game)}`} />
+    ) : cover ? (
+      <img src={cover} alt={`Portada de ${displayTitle(game)}`} loading="lazy" />
+    ) : (
+      <span class="cover-placeholder">{displayTitle(game).slice(0, 2).toUpperCase()}</span>
+    )}
+  </div>
+  <div class="game-info">
+    <h2>{displayTitle(game)}</h2>
+    <p class="game-meta">
+      <span class="platform-chip"><PlatformIcon name={game.platform} />{game.platform}</span>
+      {game.region && <span class="badge">{game.region}</span>}
+      <span class:list={['badge', 'badge-status', `status-${game.status}`]}>{game.status}</span>
+    </p>
+    <p class="game-details">
+      {game.year ?? 'Año sin registrar'} · {displayHours(game)}{game.rating !== null && ` · ${game.rating}/10`}
+    </p>
+  </div>
+</a>

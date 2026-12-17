@@ -1,16 +1,16 @@
 :root,
 [data-theme='dark'] {
-  --bg: #111318;
-  --text: #ececf1;
-  --accent: #8be9fd;
-  --card: #1b1e26;
-  --muted: #a2a7b3;
+  --bg: #101318;
+  --text: #dfe3e8;
+  --accent: #7ba7d4;
+  --card: #1a1f27;
+  --muted: #8b949e;
 }
 
 [data-theme='light'] {
-  --bg: #f6f7f9;
-  --text: #1b1e26;
-  --accent: #2b6cb0;
+  --bg: #f3f4f6;
+  --text: #1b2029;
+  --accent: #35699c;
   --card: #ffffff;
-  --muted: #5a6270;
+  --muted: #64707d;
 }

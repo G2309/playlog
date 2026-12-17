@@ -18,16 +18,13 @@ const { pageTitle = title } = Astro.props;
     </script>
   </head>
   <body>
-    <header>
-      <a class="brand" href={`${base}/`}>{title}</a>
-      <nav>
+    <main>
+      <nav class="site-nav" aria-label="Navegación principal">
         <a href={`${base}/`}>Inicio</a>
         <a href={`${base}/catalogo/`}>Catálogo</a>
         <a href={`${base}/recap/`}>Recap</a>
         <button type="button" id="theme-toggle">Tema</button>
       </nav>
-    </header>
-    <main>
       <slot />
     </main>
     <script>
