@@ -5,3 +5,6 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+games.json
+metadata.json
+src/assets/

@@ -1,5 +1,6 @@
-import gamesData from '../../games.json';
 import { metadataFor } from './metadata';
+
+const gameModules = import.meta.glob<{ default: unknown }>('../../games.json', { eager: true });
 
 export type GameStatus = 'terminado' | 'jugando' | 'abandonado';
 
@@ -21,7 +22,7 @@ export interface Game {
   coverOverride?: string | null;
 }
 
-export const games = gamesData as Game[];
+export const games = (Object.values(gameModules)[0]?.default ?? []) as Game[];
 
 export function displayTitle(game: Game): string {
   return game.titleOverride || metadataFor(game.id)?.title || game.title;
