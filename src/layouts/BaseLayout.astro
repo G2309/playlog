@@ -7,7 +7,7 @@ import '../styles/custom.css';
 const { pageTitle = title } = Astro.props;
 ---
 
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="dark" data-palette="libro">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -15,8 +15,10 @@ const { pageTitle = title } = Astro.props;
     <title>{pageTitle}</title>
     <script is:inline>
       try {
-        const saved = localStorage.getItem('playlog-theme');
-        if (saved) document.documentElement.dataset.theme = saved;
+        const savedTheme = localStorage.getItem('playlog-theme');
+        const savedPalette = localStorage.getItem('playlog-palette');
+        if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+        if (savedPalette) document.documentElement.dataset.palette = savedPalette;
       } catch {}
     </script>
   </head>
@@ -26,7 +28,12 @@ const { pageTitle = title } = Astro.props;
         <a href={`${base}/`}>Inicio</a>
         <a href={`${base}/catalogo/`}>Catálogo</a>
         <a id="recap-link" href={`${base}/recap/`} hidden>Recap</a>
-        <button class="button-outline" type="button" id="theme-toggle">Tema</button>
+        <select id="palette-select" aria-label="Tema y paleta">
+          <option value="libro:light">Claro</option>
+          <option value="libro:dark">Oscuro</option>
+          <option value="sepia:light">Sepia</option>
+          <option value="sepia:dark">Sepia oscuro</option>
+        </select>
       </nav>
       <slot />
     </main>
@@ -34,13 +41,21 @@ const { pageTitle = title } = Astro.props;
       const recapLink = document.querySelector<HTMLElement>('#recap-link');
       if (recapLink && new Date().getMonth() === 11) recapLink.hidden = false;
 
-      document.querySelector('#theme-toggle')?.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem('playlog-theme', next);
-        } catch {}
-      });
+      const select = document.querySelector<HTMLSelectElement>('#palette-select');
+      if (select) {
+        const palette = document.documentElement.dataset.palette || 'libro';
+        const theme = document.documentElement.dataset.theme || 'dark';
+        select.value = `${palette}:${theme}`;
+        select.addEventListener('change', () => {
+          const [nextPalette, nextTheme] = select.value.split(':');
+          document.documentElement.dataset.palette = nextPalette;
+          document.documentElement.dataset.theme = nextTheme;
+          try {
+            localStorage.setItem('playlog-palette', nextPalette);
+            localStorage.setItem('playlog-theme', nextTheme);
+          } catch {}
+        });
+      }
     </script>
   </body>
 </html>

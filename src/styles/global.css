@@ -45,8 +45,9 @@ main {
   color: var(--text);
 }
 
-.site-nav button {
+.site-nav select {
   margin-left: auto;
+  min-height: 36px;
 }
 
 h1,
@@ -568,7 +569,7 @@ textarea {
     gap: 1rem;
   }
 
-  .site-nav button {
+  .site-nav select {
     margin-left: 0;
   }
 
